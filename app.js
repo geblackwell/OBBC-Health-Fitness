@@ -83,7 +83,10 @@ $('#refresh').addEventListener('click', refresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.auth) refresh(); });
 
 /* ---------- money rules ---------- */
-function payBy(r) { const d15 = addDays(r.submittedDate, 15), m = S.data?.settings?.nextMeeting; return (m && m >= r.submittedDate && m < d15) ? m : d15; }
+// Ministry meetings: first Saturday of each month, except July and December.
+function meetingIn(y, m) { if (m === 6 || m === 11) return null; const d = new Date(y, m, 1); d.setDate(1 + (6 - d.getDay() + 7) % 7); return fmt(d); }
+function nextMeeting(from) { const f = parse(from); for (let i = 0; i < 14; i++) { const d = new Date(f.getFullYear(), f.getMonth() + i, 1), m = meetingIn(d.getFullYear(), d.getMonth()); if (m && m >= from) return m; } return null; }
+function payBy(r) { const d15 = addDays(r.submittedDate, 15), m = nextMeeting(r.submittedDate); return (m && m < d15) ? m : d15; }
 function reqState(r) {
   if (r.status === 'paid') return ['Paid ' + nice(r.paidDate) + (r.checkNo ? ' · check ' + r.checkNo : ''), 'ok'];
   if (r.status === 'denied') return ['Not approved', 'warn'];
@@ -196,8 +199,8 @@ function renderBank() {
 function renderSettings() {
   const st = S.data.settings, f = $('#fSet');
   if (f.dataset.dirty) return;
-  $('#sMeet').value = st.nextMeeting || ''; $('#sBal').value = st.startBalance ?? ''; $('#sStart').value = st.startDate || '';
-  $('#sTre').value = st.treasurerEmail || ''; $('#sPre').value = st.presidentEmail || ''; $('#sVp').value = st.vicePresidentEmail || ''; $('#sSec').value = st.secretaryEmail || '';
+  $('#sMeet').textContent = parse(nextMeeting(today())).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); $('#sBal').value = st.startBalance ?? ''; $('#sStart').value = st.startDate || '';
+  $('#sTre').value = st.treasurerEmail || ''; $('#sPre').value = st.presidentEmail || ''; $('#sVp').value = st.vicePresidentEmail || ''; $('#sSec').value = st.secretaryEmail || ''; $('#sPas').value = st.pastorEmail || 'servant.first@gmail.com';
   $('#sUrl').value = st.appUrl || '';
 }
 $('#fSet').addEventListener('input', e => e.currentTarget.dataset.dirty = 1);
@@ -240,6 +243,10 @@ async function showFile(id, btn) {
 
 /* ---------- forms ---------- */
 $('#inDate').value = today(); $('#rqDate').value = today(); $('#stMonth').value = thisMonth();
+// Bank statement months: October 2026 through September 2029.
+{ const opts = []; for (let i = 0; i < 36; i++) { const d = new Date(2026, 9 + i, 1); opts.push(fmt(d).slice(0, 7)); }
+  const last = fmt(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)).slice(0, 7);
+  $('#bkMonth').innerHTML = '<option value="">Choose a month…</option>' + opts.map(v => `<option value="${v}"${v === last ? ' selected' : ''}>${monthName(v)}</option>`).join(''); }
 $('#inSource').addEventListener('change', e => { $('#inOtherWrap').hidden = e.target.value !== 'Other'; });
 $('#stMonth').addEventListener('change', loadStatement);
 
@@ -265,7 +272,7 @@ $('#fBank').addEventListener('submit', e => { e.preventDefault(); busy($('#bkSav
 }); });
 
 $('#fSet').addEventListener('submit', e => { e.preventDefault(); busy($('#sSave'), 'Saving…', async () => {
-  S.data.settings = await api('saveSettings', { data: { nextMeeting: $('#sMeet').value, startBalance: $('#sBal').value || '0', startDate: $('#sStart').value, treasurerEmail: $('#sTre').value.trim(), presidentEmail: $('#sPre').value.trim(), vicePresidentEmail: $('#sVp').value.trim(), secretaryEmail: $('#sSec').value.trim(), appUrl: $('#sUrl').value.trim() } });
+  S.data.settings = await api('saveSettings', { data: { startBalance: $('#sBal').value || '0', startDate: $('#sStart').value, treasurerEmail: $('#sTre').value.trim(), presidentEmail: $('#sPre').value.trim(), vicePresidentEmail: $('#sVp').value.trim(), secretaryEmail: $('#sSec').value.trim(), pastorEmail: $('#sPas').value.trim(), appUrl: $('#sUrl').value.trim() } });
   delete $('#fSet').dataset.dirty; toast('Settings saved.'); await refresh();
 }); });
 

@@ -9,13 +9,13 @@ A phone-friendly app for the Olive Branch Baptist Church Health & Fitness Minist
 | Who | PIN | What they can do |
 |---|---|---|
 | Members | Member PIN | Record income turned in, submit receipts, see the status of requests |
-| Officers (treasurer, president, VP, secretary) | Officer PIN | Everything above, plus confirm income, approve or decline requests, mark checks paid, upload bank statements, build statements, change settings |
+| Officers (treasurer, president, VP, secretary, pastor) | Officer PIN | Everything above, plus confirm income, approve or decline requests, mark checks paid, upload bank statements, build statements, change settings |
 
 Emails sent automatically:
 - **New check request:** sent right away to the treasurer, president and vice president, with the receipt attached.
 - **Monthly statement:** on the 1st of each month at about 7 AM, last month's statement is saved as a PDF and emailed to the treasurer, president, vice president and secretary.
 
-Reimbursement rule built into the app: approved requests are due within 15 days of submission, or at the next ministry meeting if that comes first.
+Reimbursement rule built into the app: approved requests are due within 15 days of submission, or at the next ministry meeting if that comes first. Ministry meetings are the first Saturday of each month, except July and December. The app works out the meeting dates on its own.
 
 ---
 
@@ -52,8 +52,7 @@ Reimbursement rule built into the app: approved requests are due within 15 days 
 1. Open the link and sign in with your name and the **officer PIN**.
 2. Go to **Bank** and fill in **Ministry settings**:
    - the opening bank balance and the date the books start
-   - the next ministry meeting date
-   - the four officers' email addresses
+   - the officers' email addresses (treasurer, president, vice president, secretary and pastor)
    - the app link (so the emails include an "Open the treasury app" button)
 3. Click **Save settings**.
 
@@ -76,7 +75,7 @@ The app then opens from an icon with the ministry logo, like any other app.
 | Submit a receipt for reimbursement | Anyone | Receipts > Submit check request |
 | Approve or decline a request | President, VP or treasurer | Receipts > Approve / Decline |
 | Record the check | Treasurer | Receipts > Mark check paid |
-| Upload the bank statement | Treasurer | Bank > Upload bank statement |
+| Upload the bank statement | Treasurer | Bank > pick the month (October 2026 to September 2029) > Upload bank statement |
 | Financial statement on demand | Officers | Statements > pick a month > Download PDF |
 | Send a statement now | Officers | Statements > Save and email to officers |
 

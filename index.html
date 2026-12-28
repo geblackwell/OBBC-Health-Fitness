@@ -138,7 +138,7 @@
   <p class="muted">Upload each month's bank statement. Its ending balance is checked against the books on the financial statement.</p>
   <form class="card" id="fBank">
     <div class="row">
-      <div><label for="bkMonth">Statement month</label><input id="bkMonth" type="month" required></div>
+      <div><label for="bkMonth">Statement month</label><select id="bkMonth" required></select></div>
       <div><label for="bkBegin">Beginning balance ($)</label><input id="bkBegin" type="number" step="0.01" inputmode="decimal" required></div>
       <div><label for="bkEnd">Ending balance ($)</label><input id="bkEnd" type="number" step="0.01" inputmode="decimal" required></div>
     </div>
@@ -149,7 +149,7 @@
 
   <h2 style="margin-top:32px">Ministry settings</h2>
   <form class="card" id="fSet">
-    <label for="sMeet">Next ministry meeting</label><input id="sMeet" type="date">
+    <label>Next ministry meeting</label><p id="sMeet" style="margin:0;font-weight:600;font-size:18px"></p><p class="muted" style="margin:2px 0 0">Meetings are the first Saturday of each month, except July and December.</p>
     <div class="row">
       <div><label for="sBal">Opening balance ($)</label><input id="sBal" type="number" step="0.01" inputmode="decimal"></div>
       <div><label for="sStart">Books start on</label><input id="sStart" type="date"></div>
@@ -160,6 +160,7 @@
       <div><label for="sPre">President</label><input id="sPre" type="email" autocomplete="off"></div>
       <div><label for="sVp">Vice president</label><input id="sVp" type="email" autocomplete="off"></div>
       <div><label for="sSec">Secretary</label><input id="sSec" type="email" autocomplete="off"></div>
+      <div><label for="sPas">Pastor</label><input id="sPas" type="email" autocomplete="off"></div>
     </div>
     <label for="sUrl">Link to this app (used in emails)</label><input id="sUrl" type="url" placeholder="https://…github.io/…">
     <p style="margin-top:12px"><button class="btn pur" id="sSave" type="submit">Save settings</button></p>

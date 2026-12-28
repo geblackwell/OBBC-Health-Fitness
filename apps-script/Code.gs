@@ -34,9 +34,9 @@ const SETTING_DEFAULTS = [
   ['presidentEmail', '', 'Gets check-request alerts and the monthly statement'],
   ['vicePresidentEmail', '', 'Gets check-request alerts and the monthly statement'],
   ['secretaryEmail', '', 'Gets the monthly statement'],
+  ['pastorEmail', 'servant.first@gmail.com', 'Gets the monthly statement'],
   ['startBalance', '0', 'Bank balance on the day the books start'],
   ['startDate', '', 'First day these books cover (YYYY-MM-DD)'],
-  ['nextMeeting', '', 'Next ministry meeting (YYYY-MM-DD)'],
   ['appUrl', '', 'Link to the app on GitHub Pages, used in emails']
 ];
 
@@ -240,7 +240,7 @@ function load_(role) {
   const base = {
     income: rows_('Income'),
     requests: rows_('Requests').map(r => { const x = Object.assign({}, r); x.receiptCount = (r.receiptFileIds ? r.receiptFileIds.split(',').length : 0); if (role !== 'officer') delete x.contact; return x; }),
-    settings: { nextMeeting: st.nextMeeting || '', startDate: st.startDate || '' },
+    settings: { startDate: st.startDate || '' },
     today: today_()
   };
   if (role === 'officer') {
@@ -312,8 +312,21 @@ function payBy_(r) {
   const d = new Date(r.submittedDate + 'T12:00:00');
   d.setDate(d.getDate() + 15);
   const d15 = Utilities.formatDate(d, tz_(), 'yyyy-MM-dd');
-  const m = settings_().nextMeeting;
-  return (m && m >= r.submittedDate && m < d15) ? m : d15;
+  const m = nextMeeting_(r.submittedDate);
+  return (m && m < d15) ? m : d15;
+}
+
+/** Ministry meetings are the first Saturday of each month, except July and December. */
+function nextMeeting_(from) {
+  const f = new Date(from + 'T12:00:00');
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(f.getFullYear(), f.getMonth() + i, 1, 12);
+    if (d.getMonth() === 6 || d.getMonth() === 11) continue;
+    d.setDate(1 + (6 - d.getDay() + 7) % 7);
+    const s = Utilities.formatDate(d, tz_(), 'yyyy-MM-dd');
+    if (s >= from) return s;
+  }
+  return '';
 }
 
 function prettyDate_(s) { return s ? Utilities.formatDate(new Date(s + 'T12:00:00'), tz_(), 'MMM d, yyyy') : ''; }
@@ -354,6 +367,7 @@ function notifyRequest_(r, fileIds) {
 function addBank_(d, files, role, who) {
   d = d || {};
   const month = ym_(d.month);
+  if (month < '2026-10' || month > '2029-09') throw new Error('Choose a month between October 2026 and September 2029.');
   if (!files.length) throw new Error('Attach the bank statement.');
   const ids = saveFiles_(files, 'BANK_FOLDER', month + ' bank statement');
   const row = { id: 'bank-' + uid_(), month: month, beginningBalance: r2_(d.beginningBalance), endingBalance: r2_(d.endingBalance), fileIds: ids.join(','), uploadedBy: clean_(who, 80), uploadedAt: now_() };
@@ -374,7 +388,7 @@ function getFile_(id, role) {
 }
 
 function saveSettings_(d, role, who) {
-  const allowed = ['treasurerEmail', 'presidentEmail', 'vicePresidentEmail', 'secretaryEmail', 'startBalance', 'startDate', 'nextMeeting', 'appUrl'];
+  const allowed = ['treasurerEmail', 'presidentEmail', 'vicePresidentEmail', 'secretaryEmail', 'pastorEmail', 'startBalance', 'startDate', 'appUrl'];
   return withLock_(() => {
     const sh = sheet_('Settings');
     const keys = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map(r => String(r[0]));
@@ -382,7 +396,7 @@ function saveSettings_(d, role, who) {
       if (allowed.indexOf(k) < 0) return;
       let v = String(d[k] == null ? '' : d[k]).trim();
       if (/Email$/.test(k) && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) throw new Error('Check the email address for ' + k.replace('Email', ''));
-      if ((k === 'startDate' || k === 'nextMeeting') && v && !ymd_(v)) throw new Error('Dates must look like 2027-01-15.');
+      if (k === 'startDate' && v && !ymd_(v)) throw new Error('Dates must look like 2027-01-15.');
       if (k === 'startBalance') v = String(r2_(v));
       if (k === 'appUrl' && v && !/^https:\/\//.test(v)) throw new Error('The app link must start with https://');
       const i = keys.indexOf(k);
@@ -464,7 +478,7 @@ function saveStatement_(ym, email, role, who) {
   let emailedTo = '';
   if (email) {
     const st = settings_();
-    const to = [st.treasurerEmail, st.presidentEmail, st.vicePresidentEmail, st.secretaryEmail].filter(x => /@/.test(x || ''));
+    const to = [st.treasurerEmail, st.presidentEmail, st.vicePresidentEmail, st.secretaryEmail, st.pastorEmail].filter(x => /@/.test(x || ''));
     if (to.length) {
       const summary = '<table style="border-collapse:collapse;width:100%">' + [['Beginning balance', s.opening], ['Income received', s.income], ['Expenses paid', s.expenses], ['Ending balance', s.closing]]
         .map(x => '<tr><td style="padding:6px 8px;border-bottom:1px solid #eee">' + x[0] + '</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:bold">' + money_(x[1]) + '</td></tr>').join('') + '</table>' +
