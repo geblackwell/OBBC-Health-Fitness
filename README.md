@@ -41,11 +41,11 @@ Reimbursement rule built into the app: approved requests are due within 15 days 
 
 ### Part 2: GitHub (the app screens)
 
-1. Sign in at github.com and click **New repository**. Name it `obbc-treasury`, keep it **Public**, and click **Create repository**. Only the app's code goes here. No financial records are ever stored on GitHub.
+1. Sign in at github.com and use the repository **OBBC-Health-Fitness** (https://github.com/geblackwell/OBBC-Health-Fitness). It must stay **Public**. Only the app's code goes here. No financial records are ever stored on GitHub.
 2. Click **uploading an existing file** and drag in every file from this folder, including the `apps-script` folder. Click **Commit changes**.
 3. Open `config.js` in the repository and click the pencil icon. Replace `PASTE_YOUR_WEB_APP_URL_HERE` with the Web app URL from Part 1, step 7. Click **Commit changes**.
 4. Go to **Settings > Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, the branch to **main**, and the folder to **/ (root)**. Click **Save**.
-5. After a minute or two, the page shows your link, such as `https://yourname.github.io/obbc-treasury/`.
+5. After a minute or two, the page shows your link, https://geblackwell.github.io/OBBC-Health-Fitness/.
 
 ### Part 3: First sign-in
 
