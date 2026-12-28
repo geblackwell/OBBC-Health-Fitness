@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OBBC Health &amp; Fitness Ministry Treasury</title>
+<meta name="theme-color" content="#463368">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OBBC Treasury">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>header.top{padding-top:calc(10px + env(safe-area-inset-top))}</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><img src="logo.png" alt="OBBC Health and Fitness Ministry logo"><div><b>Health &amp; Fitness Ministry</b><small>Olive Branch Baptist Church</small></div></div>
+  <button class="out" id="signOut" type="button" hidden>Sign out</button>
+</header>
+
+<!-- SIGN IN -->
+<section class="login" id="login">
+  <img class="logo" src="logo.png" alt="">
+  <h1>Ministry treasury</h1>
+  <p class="c muted">Enter your name and the ministry PIN you were given.</p>
+  <form class="card" id="fLogin">
+    <label for="lgName">Your name</label><input id="lgName" autocomplete="name" required>
+    <label for="lgPin">Ministry PIN</label><input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <label class="check"><input type="checkbox" id="lgRemember" checked> Keep me signed in on this phone</label>
+    <p style="margin-top:14px"><button class="btn" id="lgGo" type="submit" style="width:100%">Sign in</button></p>
+    <div class="err" id="lgErr" role="alert"></div>
+  </form>
+  <p class="c muted" id="installTip"></p>
+</section>
+
+<div id="app" hidden>
+<nav class="tabs" aria-label="Sections" id="tabs">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="#income" data-v="income"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>Income</a>
+  <a href="#receipts" data-v="receipts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>Receipts</a>
+  <a href="#statements" data-v="statements" class="off-member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Statements</a>
+  <a href="#bank" data-v="bank" class="off-member"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></svg>Bank</a>
+</nav>
+
+<main>
+<div id="status" class="note" hidden></div>
+
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="sub" id="hLabel">Book balance today</div>
+    <div class="big" id="hBal">—</div>
+    <div class="sub" id="hBalNote"></div>
+  </div>
+  <div class="quick">
+    <a class="btn pur" href="#income">Turn in income</a>
+    <a class="btn" href="#receipts">Submit a receipt</a>
+  </div>
+  <div class="kpis" id="hKpis"></div>
+  <h3 style="margin-top:22px" id="hTodoTitle">Needs attention</h3>
+  <div class="list" id="hTodo"></div>
+  <p style="margin-top:18px"><button class="btn alt sm" id="refresh" type="button">Refresh</button> <span class="muted" id="hUpdated"></span></p>
+</section>
+
+<section class="view" id="v-income">
+  <h2>Income turned in</h2>
+  <p class="muted">Record money handed to the treasurer. It counts in the books once the treasurer confirms receipt.</p>
+  <form class="card" id="fIncome">
+    <div class="row">
+      <div><label for="inName">Turned in by</label><input id="inName" required autocomplete="name"></div>
+      <div><label for="inAmount">Amount ($)</label><input id="inAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required></div>
+    </div>
+    <div class="row">
+      <div><label for="inDate">Date turned in</label><input id="inDate" type="date" required></div>
+      <div><label for="inSource">Income source</label><select id="inSource" required>
+        <option value="">Choose…</option><option>Membership dues</option><option>Donation</option><option>Fundraiser</option><option>Event or class fees</option><option>Church allocation</option><option>Sponsorship</option><option>Other</option></select></div>
+    </div>
+    <div id="inOtherWrap" hidden><label for="inOther">Describe the source</label><input id="inOther"></div>
+    <div class="row">
+      <div><label for="inMethod">Form of payment</label><select id="inMethod"><option>Cash</option><option>Check</option><option>Money order</option><option>Electronic</option></select></div>
+      <div><label for="inRef">Check or reference # (optional)</label><input id="inRef"></div>
+    </div>
+    <label for="inNotes">Notes (optional)</label><textarea id="inNotes"></textarea>
+    <p style="margin-top:14px"><button class="btn" id="inSave" type="submit">Record income</button></p>
+  </form>
+  <div class="filters" id="incFilters"></div>
+  <div class="list" id="incList"></div>
+</section>
+
+<section class="view" id="v-receipts">
+  <h2>Receipts &amp; check requests</h2>
+  <p class="muted">Upload a receipt to request reimbursement. The treasurer, president and vice president are emailed right away. Approved requests are paid within 15 days of submission or at the next ministry meeting, whichever comes first.</p>
+  <form class="card" id="fReq">
+    <div class="row">
+      <div><label for="rqName">Your name</label><input id="rqName" required autocomplete="name"></div>
+      <div><label for="rqContact">Phone or email</label><input id="rqContact" required></div>
+    </div>
+    <div class="row">
+      <div><label for="rqAmount">Amount spent ($)</label><input id="rqAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required></div>
+      <div><label for="rqDate">Purchase date</label><input id="rqDate" type="date" required></div>
+    </div>
+    <div class="row">
+      <div><label for="rqVendor">Store or vendor</label><input id="rqVendor" required></div>
+      <div><label for="rqCat">Category</label><select id="rqCat" required><option value="">Choose…</option><option>Fitness equipment</option><option>Supplies</option><option>Healthy snacks and water</option><option>Event costs</option><option>Printing and promotion</option><option>Instructor or speaker</option><option>Other</option></select></div>
+    </div>
+    <label for="rqPurpose">What was it for?</label><textarea id="rqPurpose" required></textarea>
+    <label for="rqPayTo">Make the check payable to</label><input id="rqPayTo" required>
+    <label for="rqFiles">Receipt photo or PDF</label><input id="rqFiles" type="file" accept="image/*,application/pdf" multiple required>
+    <p class="muted" id="rqUpNote">Take a clear photo of the whole receipt. You can add more than one.</p>
+    <p style="margin-top:10px"><button class="btn" id="rqSave" type="submit">Submit check request</button></p>
+  </form>
+  <div class="filters" id="reqFilters"></div>
+  <div class="list" id="reqList"></div>
+</section>
+
+<section class="view" id="v-statements">
+  <h2>Financial statements</h2>
+  <p class="muted">Pick any month to build its statement from the records as they stand right now.</p>
+  <div class="card">
+    <label for="stMonth">Month</label><input id="stMonth" type="month">
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" id="stPdf" type="button">Download PDF</button>
+      <button class="btn pur" id="stSave" type="button">Save and email to officers</button>
+    </p>
+  </div>
+  <div id="stView"></div>
+  <h3 style="margin-top:26px">Previous monthly statements</h3>
+  <p class="muted">On the 1st of each month, last month's statement is saved here and emailed to the treasurer, president, vice president and secretary.</p>
+  <div class="list" id="stArchive"></div>
+</section>
+
+<section class="view" id="v-bank">
+  <h2>Bank statements</h2>
+  <p class="muted">Upload each month's bank statement. Its ending balance is checked against the books on the financial statement.</p>
+  <form class="card" id="fBank">
+    <div class="row">
+      <div><label for="bkMonth">Statement month</label><input id="bkMonth" type="month" required></div>
+      <div><label for="bkBegin">Beginning balance ($)</label><input id="bkBegin" type="number" step="0.01" inputmode="decimal" required></div>
+      <div><label for="bkEnd">Ending balance ($)</label><input id="bkEnd" type="number" step="0.01" inputmode="decimal" required></div>
+    </div>
+    <label for="bkFile">Statement file (PDF or photos)</label><input id="bkFile" type="file" accept="application/pdf,image/*" multiple required>
+    <p style="margin-top:10px"><button class="btn" id="bkSave" type="submit">Upload bank statement</button></p>
+  </form>
+  <div class="list" id="bkList"></div>
+
+  <h2 style="margin-top:32px">Ministry settings</h2>
+  <form class="card" id="fSet">
+    <label for="sMeet">Next ministry meeting</label><input id="sMeet" type="date">
+    <div class="row">
+      <div><label for="sBal">Opening balance ($)</label><input id="sBal" type="number" step="0.01" inputmode="decimal"></div>
+      <div><label for="sStart">Books start on</label><input id="sStart" type="date"></div>
+    </div>
+    <h3 style="margin-top:18px">Officer emails</h3>
+    <div class="row">
+      <div><label for="sTre">Treasurer</label><input id="sTre" type="email" autocomplete="off"></div>
+      <div><label for="sPre">President</label><input id="sPre" type="email" autocomplete="off"></div>
+      <div><label for="sVp">Vice president</label><input id="sVp" type="email" autocomplete="off"></div>
+      <div><label for="sSec">Secretary</label><input id="sSec" type="email" autocomplete="off"></div>
+    </div>
+    <label for="sUrl">Link to this app (used in emails)</label><input id="sUrl" type="url" placeholder="https://…github.io/…">
+    <p style="margin-top:12px"><button class="btn pur" id="sSave" type="submit">Save settings</button></p>
+  </form>
+</section>
+</main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
