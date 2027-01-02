@@ -147,6 +147,16 @@
   </form>
   <div class="list" id="bkList"></div>
 
+  <h2 style="margin-top:32px">Resend a financial statement</h2>
+  <p class="muted">If an officer can't find a statement in their email, send the saved copy again.</p>
+  <form class="card" id="fResend">
+    <label for="rsMonth">Statement</label><select id="rsMonth" required></select>
+    <label>Send to</label>
+    <div id="rsWho" style="display:grid;gap:4px"></div>
+    <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm alt" id="rsAll" type="button">Select all</button><button class="btn" id="rsSend" type="submit">Resend statement</button></p>
+    <p class="muted" id="rsNote"></p>
+  </form>
+
   <h2 style="margin-top:32px">Ministry settings</h2>
   <form class="card" id="fSet">
     <label>Next ministry meeting</label><p id="sMeet" style="margin:0;font-weight:600;font-size:18px"></p><p class="muted" style="margin:2px 0 0">Meetings are the first Saturday of each month, except July and December.</p>

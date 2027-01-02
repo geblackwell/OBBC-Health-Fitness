@@ -78,6 +78,7 @@ The app then opens from an icon with the ministry logo, like any other app.
 | Upload the bank statement | Treasurer | Bank > pick the month (October 2026 to September 2029) > Upload bank statement |
 | Financial statement on demand | Officers | Statements > pick a month > Download PDF |
 | Send a statement now | Officers | Statements > Save and email to officers |
+| Resend a saved statement | Officers | Bank > Resend a financial statement > pick the month and officers |
 
 The Google Sheet is the official ledger. The treasurer can open it at any time to sort, print or review. Every action, including who did it and when, is recorded in the **Log** tab.
 

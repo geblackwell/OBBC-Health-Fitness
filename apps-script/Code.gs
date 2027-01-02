@@ -142,6 +142,7 @@ function handle_(req, role, name) {
     case 'statement': need_(role, 'officer'); return buildStatement_(ym_(req.month));
     case 'statementPdf': need_(role, 'officer'); { const s = buildStatement_(ym_(req.month)); const b = statementPdf_(s); return { name: b.getName(), type: 'application/pdf', data: Utilities.base64Encode(b.getBytes()) }; }
     case 'saveStatement': need_(role, 'officer'); return saveStatement_(ym_(req.month), !!req.email, role, name);
+    case 'resendStatement': need_(role, 'officer'); return resendStatement_(ym_(req.month), req.roles || [], role, name);
     case 'saveSettings': need_(role, 'officer'); return saveSettings_(req.data || {}, role, name);
     default: throw new Error('Unknown action.');
   }
@@ -501,6 +502,24 @@ function saveStatement_(ym, email, role, who) {
   });
   log_(role, who, email ? 'Saved and emailed statement' : 'Saved statement', ym);
   return { month: ym, pdfFileId: file.getId(), emailedTo: emailedTo };
+}
+
+/** Sends a saved statement's PDF again to the officers chosen in the app. */
+function resendStatement_(ym, roles, role, who) {
+  const saved = rows_('Statements').filter(r => r.month === ym)[0];
+  if (!saved || !saved.pdfFileId) throw new Error('That statement has not been saved yet.');
+  const st = settings_();
+  const keys = { treasurer: 'treasurerEmail', president: 'presidentEmail', vicePresident: 'vicePresidentEmail', secretary: 'secretaryEmail', pastor: 'pastorEmail' };
+  const to = roles.filter(r => keys[r]).map(r => st[keys[r]]).filter(x => /@/.test(x || ''));
+  if (!to.length) throw new Error('None of the chosen officers has an email saved in Ministry settings.');
+  const pdf = DriveApp.getFileById(saved.pdfFileId).getBlob();
+  const summary = '<p>Here is another copy of the ' + esc_(monthName_(ym)) + ' financial statement, sent at your request' + (who ? ' by ' + esc_(who) : '') + '.</p>' +
+    '<table style="border-collapse:collapse;width:100%">' + [['Beginning balance', saved.opening], ['Income received', saved.income], ['Expenses paid', saved.expenses], ['Ending balance', saved.closing]]
+      .map(x => '<tr><td style="padding:6px 8px;border-bottom:1px solid #eee">' + x[0] + '</td><td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:bold">' + money_(x[1]) + '</td></tr>').join('') + '</table>' +
+    '<p>The full statement is attached as a PDF. Tip: search your email for "' + esc_(MINISTRY) + ' financial statement" to find earlier months.</p>';
+  MailApp.sendEmail({ to: to.join(','), subject: MINISTRY + ' financial statement · ' + monthName_(ym) + ' (copy)', htmlBody: emailShell_('Financial statement for ' + monthName_(ym), summary), attachments: [pdf], name: MINISTRY + ' Treasury' });
+  log_(role, who, 'Resent statement', ym + ' to ' + to.join(', '));
+  return { month: ym, emailedTo: to.join(', ') };
 }
 
 /** Runs automatically on the 1st of each month (installed by setup). */

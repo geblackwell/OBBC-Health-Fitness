@@ -96,7 +96,7 @@ function reqState(r) {
 }
 
 /* ---------- render ---------- */
-function render() { if (!S.data) return; renderHome(); renderIncome(); renderReqs(); if (officer()) { renderArchive(); renderBank(); renderSettings(); } }
+function render() { if (!S.data) return; renderHome(); renderIncome(); renderReqs(); if (officer()) { renderArchive(); renderBank(); renderResend(); renderSettings(); } }
 
 function renderHome() {
   const d = S.data, inc = d.income, req = d.requests;
@@ -196,6 +196,25 @@ function renderBank() {
     <div class="muted">Beginning ${money(b.beginningBalance)} · ending ${money(b.endingBalance)} · uploaded ${esc(nice(b.uploadedAt))} by ${esc(b.uploadedBy)}</div>
     <div class="acts">${ids.map((id, i) => `<button class="btn sm alt" data-act="file" data-id="${esc(id)}">File${ids.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('')}</div></div>`; }).join('') : '<div class="empty">No bank statements uploaded yet.</div>';
 }
+const OFFICERS = [['treasurer', 'Treasurer'], ['president', 'President'], ['vicePresident', 'Vice president'], ['secretary', 'Secretary'], ['pastor', 'Pastor']];
+function renderResend() {
+  const sel = $('#rsMonth'), keep = sel.value, rows = [...(S.data.statements || [])].sort((a, b) => b.month.localeCompare(a.month));
+  sel.innerHTML = rows.length ? rows.map(r => `<option value="${esc(r.month)}">${esc(monthName(r.month))}${r.emailedAt ? ' · first sent ' + esc(nice(r.emailedAt)) : ''}</option>`).join('') : '<option value="">No saved statements yet</option>';
+  if (rows.some(r => r.month === keep)) sel.value = keep;
+  const st = S.data.settings, box = $('#rsWho');
+  if (!box.children.length) box.innerHTML = OFFICERS.map(([k, l]) => `<label class="check" style="margin:0"><input type="checkbox" id="rs-${k}" value="${k}"> <span id="rsl-${k}"></span></label>`).join('');
+  OFFICERS.forEach(([k, l]) => { const em = st[k + 'Email'] || '', cb = $('#rs-' + k); $('#rsl-' + k).textContent = l + (em ? ' (' + em + ')' : ' (no email saved)'); cb.disabled = !em; if (!em) cb.checked = false; });
+  $('#rsSend').disabled = !rows.length;
+  $('#rsNote').textContent = rows.length ? 'The statement is sent exactly as it was saved, as a PDF attachment.' : 'Statements appear here once one has been saved, on the 1st of each month or from the Statements tab.';
+}
+$('#rsAll').addEventListener('click', () => { const boxes = [...document.querySelectorAll('#rsWho input:not(:disabled)')], all = boxes.every(b => b.checked); boxes.forEach(b => b.checked = !all); });
+$('#fResend').addEventListener('submit', e => { e.preventDefault();
+  const roles = [...document.querySelectorAll('#rsWho input:checked')].map(b => b.value), month = $('#rsMonth').value;
+  if (!month) return toast('There is no saved statement to resend yet.');
+  if (!roles.length) return toast('Choose at least one officer.');
+  busy($('#rsSend'), 'Sending…', async () => { const r = await api('resendStatement', { month, roles }); toast(monthName(month) + ' statement sent to ' + r.emailedTo); document.querySelectorAll('#rsWho input').forEach(b => b.checked = false); });
+});
+
 function renderSettings() {
   const st = S.data.settings, f = $('#fSet');
   if (f.dataset.dirty) return;
